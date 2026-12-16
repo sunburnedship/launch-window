@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Build It For Them · Teacher Screen</title>
+<style>
+  :root{
+    --bg:#0B1020; --bg2:#131A31; --card:#182142; --line:#2A3560;
+    --ink:#EEF2FF; --dim:#A3AED3; --faint:#6E7BA6;
+    --maroon:#8C1D40; --gold:#FFC627; --good:#3DD68C; --bad:#FF6B7A; --buzz:#C77DFF;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);overflow:hidden;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+  #stage{height:100vh;display:flex;flex-direction:column;padding:2vh 3vw 1.6vh}
+  .bar{display:flex;justify-content:space-between;align-items:center;gap:1.5vw;padding-bottom:1.2vh;border-bottom:1px solid var(--line)}
+  .brand{display:flex;align-items:center;gap:1vw;font-size:1.7vh;letter-spacing:.2em;font-weight:900;color:var(--faint)}
+  .brand b{color:var(--gold)} .brand img{height:3.6vh;opacity:.7}
+  .steps{display:flex;gap:.4vw;flex-wrap:wrap}
+  .steps button{background:var(--bg2);border:1px solid var(--line);color:var(--dim);border-radius:.8vh;padding:.6vh .8vw;font-size:1.35vh;font-weight:700;cursor:pointer;font-family:inherit}
+  .steps button.on{background:var(--gold);color:#20160A;border-color:var(--gold)}
+  .steps button.done{color:var(--ink)}
+  .status{font-size:1.4vh;font-weight:700;color:var(--dim)} .status.live{color:var(--good)} .status.off{color:var(--gold)}
+
+  .body{flex:1;display:grid;grid-template-columns:1.05fr 1fr;gap:3vw;padding:2.6vh 0 1vh;min-height:0}
+  .body.one{grid-template-columns:1fr}
+  .col{min-height:0;overflow:auto}
+  .eyebrow{font-size:1.7vh;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);font-weight:900;margin-bottom:1.2vh}
+  h1{font-size:5.6vh;line-height:1.05;margin:0 0 2vh;letter-spacing:-.025em}
+  h2{font-size:3.4vh;margin:0 0 1.4vh}
+  p,li{font-size:2.5vh;line-height:1.45;color:var(--ink)}
+  .dim{color:var(--dim)}
+  .say{background:#1b1530;border:1px dashed #5b4a8a;border-radius:1.4vh;padding:1.6vh 1.4vw;margin:1.6vh 0}
+  .say .lab{font-size:1.4vh;font-weight:900;letter-spacing:.18em;color:var(--buzz);margin-bottom:.6vh}
+  .say p{font-size:2.25vh;margin:.4vh 0;color:#DCD6F7}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:1.6vh;padding:2vh 1.4vw;margin-bottom:1.6vh}
+  .code{font-size:16vh;font-weight:900;letter-spacing:.12em;color:var(--gold);line-height:1}
+  .url{font-size:2.3vh;color:var(--dim);word-break:break-all}
+  .qr{background:#fff;border-radius:1.4vh;padding:1.2vh;display:inline-block}
+  .qr img{display:block;width:24vh;height:24vh;image-rendering:pixelated}
+
+  .controls{display:flex;gap:1vw;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding-top:1.4vh}
+  .btn{border:0;border-radius:1.2vh;padding:1.6vh 2vw;font-size:2.2vh;font-weight:900;cursor:pointer;font-family:inherit;background:var(--gold);color:#20160A}
+  .btn.ghost{background:transparent;border:1.5px solid var(--line);color:var(--ink)}
+  .btn.maroon{background:var(--maroon);color:#fff}
+  .btn[disabled]{opacity:.3;cursor:default}
+  .timer{font-size:4.2vh;font-weight:900;font-variant-numeric:tabular-nums;min-width:12vh;text-align:center}
+  .timer.low{color:var(--bad)}
+  .tbtn{font-size:1.6vh;padding:.8vh 1vw}
+
+  .lb{position:relative}
+  .lb .row{position:absolute;left:0;right:0;height:5.6vh;display:flex;align-items:center;gap:1vw;padding:0 1vw;
+    background:var(--card);border:1px solid var(--line);border-radius:1.2vh;transition:top .9s cubic-bezier(.3,.1,.2,1),background .4s}
+  .lb .row .rk{width:3.4vh;font-weight:900;color:var(--dim);font-size:2.2vh}
+  .lb .row .em{font-size:2.6vh}
+  .lb .row .nm{flex:1;font-weight:800;font-size:2.3vh;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .lb .row .sc{font-weight:900;font-size:2.5vh;font-variant-numeric:tabular-nums}
+  .lb .row.up{background:#143d2c}
+  .lb .row.down{background:#3b1822}
+  .lbhead{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:1.2vh}
+  .metric{font-size:2.6vh;font-weight:900}
+  .metric.buzz{color:var(--buzz)} .metric.ad{color:var(--good)}
+  .poll .p{margin:1.4vh 0}
+  .poll .lab{display:flex;justify-content:space-between;font-size:2.2vh;font-weight:700;margin-bottom:.6vh}
+  .poll .track{height:3.4vh;background:var(--bg2);border-radius:1vh;overflow:hidden;border:1px solid var(--line)}
+  .poll .fill{height:100%;background:var(--gold);transition:width .5s}
+  .chips{display:flex;flex-wrap:wrap;gap:.8vh}
+  .chip{background:var(--card);border:1px solid var(--line);border-radius:99px;padding:.8vh 1.2vw;font-size:2vh;font-weight:700}
+  .cust3{display:grid;grid-template-columns:repeat(3,1fr);gap:1vw}
+  .cust3 .card{text-align:center}
+  .cust3 .em{font-size:6vh}
+  .big{font-size:6vh;font-weight:900}
+  .count{font-size:2.2vh;color:var(--dim);margin-top:1vh}
+  ol li,ul li{margin:.8vh 0}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="bar">
+    <div class="brand"><img src="assets/fulton_dark.png" alt="ASU"><span>BUILD IT <b>FOR THEM</b></span></div>
+    <div class="steps" id="steps"></div>
+    <div class="status" id="status">Connecting…</div>
+  </div>
+  <div class="body" id="body"></div>
+  <div class="controls">
+    <div style="display:flex;gap:1vw;align-items:center">
+      <button class="btn ghost" id="prev">‹ Back</button>
+      <div class="timer" id="timer">–:––</div>
+      <button class="btn ghost tbtn" id="tstart">Start timer</button>
+      <button class="btn ghost tbtn" id="tadd">+1 min</button>
+    </div>
+    <div style="display:flex;gap:1vw;align-items:center">
+      <span class="dim" id="hint" style="font-size:1.8vh"></span>
+      <button class="btn" id="next">Next ›</button>
+    </div>
+  </div>
+</div>
+
+<script src="../firebase-config.js"></script>
+<script src="engine.js"></script>
+<script src="sync.js"></script>
+<script src="qrcode.js"></script>
+<script>
+(function(){
+  'use strict';
+  const E = window.BIFEngine, Y = window.BIFSync;
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const TEM_SHORT = 'degrees.asu.edu → search "Technological Entrepreneurship"';
+  const TEM_URL = 'https://degrees.asu.edu/bachelors/major/ASU00/TSTEMBS/technological-entrepreneurship-and-management?utm_source=build-it-for-them&utm_medium=classroom-game&utm_campaign=hs-recruiting';
+
+  let code = null, live = false;
+  let players = [];               // from Firebase
+  const buzzMem = {};             // pid -> last Investor Buzz seen before launch
+  let votes = { 2: {A:0,B:0,C:0}, 4: {A:0,B:0,C:0} };
+  let revealed = false;
+  let step = 0, opened = 0;
+
+  const studentURL = () => {
+    const base = location.href.replace(/host\.html.*$/, '');
+    return base + (code ? '?code=' + code : '');
+  };
+
+  // ---------------------------------------------------------------
+  // STEPS: what the screen shows, what the teacher says, which round opens
+  // ---------------------------------------------------------------
+  const STEPS = [
+    { tab: 'Join', minutes: 3, opens: 0, next: 'Open Round 1', view: viewJoin,
+      say: ['Today you are a product team at a startup. Grab a phone with your team, two or three of you per phone. You can also play solo.',
+            'Go to the web address on the screen, or scan the code, and enter our class code. Make up a team name. No real names, please.',
+            'Each team gets a customer. Read your customer card together, then wait for Round 1.'] },
+    { tab: '1 · Interview', minutes: 4, opens: 1, next: 'Open Round 2', view: viewR1,
+      say: ['Real product teams start by talking to customers. You get three questions. Choose carefully.',
+            'Hint: questions about what actually happened teach you more than questions about what someone might want.',
+            'Write down what you learn. Your notes will follow you into the design round.'] },
+    { tab: '2 · Problem', minutes: 3, opens: 2, next: 'Open Round 3', view: viewR2,
+      say: ['Now decide what problem you are solving. Pick one of three problem statements.',
+            'A good problem statement names a real person, a real situation, and what they need. It does not name a technology.',
+            'Watch the screen: we will see which statements the class picked.'] },
+    { tab: '3 · Design', minutes: 5, opens: 3, next: 'Open Round 4', view: viewR3,
+      say: ['Time to design your band. You have 12 build points and a price to set.',
+            'More features means a higher cost to make each band. If you price below that cost, you lose money on every sale.',
+            'The leaderboard shows Investor Buzz. Investors love flashy features. Keep that in mind.'] },
+    { tab: '4 · Test', minutes: 4, opens: 4, next: 'Open Launch Day', view: viewR4,
+      say: ['Your prototype is built, and something just changed in the world. Read the surprise on your phone.',
+            'You have one week. Test with your customer, demo to investors, or keep building. Each choice has a cost.',
+            'Real companies spend millions on products customers never wanted. Testing early is how you avoid that.'] },
+    { tab: '5 · Launch', minutes: 3, opens: 5, next: 'Reveal the real leaderboard', view: viewR5,
+      say: ['Launch day. Your band ships. Tap the button on your phone to see how your customer reacted.',
+            'Up to now the leaderboard showed Investor Buzz. But investors do not buy your product. Customers do.',
+            'When everyone has launched, I will switch the leaderboard to Customer Adoption.'] },
+    { tab: 'Debrief', minutes: 4, opens: 5, next: 'Wrap up', view: viewDebrief,
+      say: ['Let\'s talk about what happened. Who moved up when we switched the leaderboard? What did they do differently?',
+            'Why did teams with different customers build completely different bands from the same feature list?',
+            'Where else have you seen a product with lots of features that nobody actually needed?'] },
+    { tab: 'TEM', minutes: 0, opens: 5, next: 'End session', view: viewTEM,
+      say: ['What you just did, finding a customer\'s real problem, designing, testing and launching, is the job of a Product Manager.',
+            'At ASU, the Technological Entrepreneurship and Management program, TEM, teaches exactly this, with AI built into every stage.',
+            'Download your certificate and the TEM brochure on your phone. Nothing you entered today was saved, and this session is deleted when we finish.'] }
+  ];
+
+  // ---------------------------------------------------------------
+  // RENDER
+  // ---------------------------------------------------------------
+  function render(){
+    $('steps').innerHTML = STEPS.map((s, i) => '<button data-s="' + i + '" class="' + (i === step ? 'on' : (i < step ? 'done' : '')) + '">' + esc(s.tab) + '</button>').join('');
+    document.querySelectorAll('[data-s]').forEach(b => b.onclick = () => go(+b.dataset.s));
+    const S = STEPS[step];
+    $('body').className = 'body';
+    S.view(S);
+    $('prev').disabled = step === 0;
+    const nb = $('next');
+    nb.textContent = (step === 5 && revealed) ? 'Next ›' : S.next + ' ›';
+    nb.className = step === STEPS.length - 1 ? 'btn maroon' : 'btn';
+    $('hint').textContent = hint();
+    resetTimer(S.minutes);
+  }
+  function sayBox(S){
+    return '<div class="say"><div class="lab">SAY THIS</div>' + S.say.map(t => '<p>' + esc(t) + '</p>').join('') + '</div>';
+  }
+  function left(S, eyebrow, title, extra){
+    return '<div class="col"><div class="eyebrow">' + esc(eyebrow) + '</div><h1>' + esc(title) + '</h1>' + (extra || '') + sayBox(S) + '</div>';
+  }
+  function hint(){
+    const n = players.length, past = r => players.filter(p => (p.round || 0) > r).length;
+    if (!live) return 'Offline: students play solo at their own pace';
+    if (step === 0) return n + ' team' + (n === 1 ? '' : 's') + ' joined';
+    if (step >= 1 && step <= 4) return past(step) + ' of ' + n + ' teams finished this round';
+    if (step === 5) return players.filter(p => p.done).length + ' of ' + n + ' teams launched';
+    return '';
+  }
+
+  function viewJoin(S){
+    const url = studentURL();
+    let qr = '';
+    try { const q = qrcode(0, 'M'); q.addData(url); q.make(); qr = '<div class="qr"><img alt="QR code to join" src="' + q.createDataURL(8, 2) + '"></div>'; } catch(e){}
+    $('body').innerHTML = left(S, 'A 30-minute product design challenge', 'Build It For Them',
+      '<p class="dim">Teams design a smart band for a real customer. Investors will cheer for some designs. Customers will decide who actually wins.</p>') +
+      '<div class="col" style="text-align:center">' +
+      (live ? '<div class="dim" style="font-size:2.2vh;font-weight:800;letter-spacing:.2em">CLASS CODE</div><div class="code">' + esc(code) + '</div>'
+            : '<div class="card"><h2>Live mode is off</h2><p class="dim">This network could not reach the game server. Students can still play solo at their own pace: they tap <b>Play on my own</b>. You can still use this screen to pace the rounds.</p></div>') +
+      '<div style="margin:2vh 0">' + qr + '</div><div class="url">' + esc(url) + '</div>' +
+      (live ? '<div class="card" style="margin-top:2vh;text-align:left"><div class="dim" style="font-size:1.8vh;margin-bottom:1vh">Teams joined: ' + players.length + '</div><div class="chips">' +
+        players.map(p => '<span class="chip">' + (E.CUSTOMERS[p.team] ? E.CUSTOMERS[p.team].emoji + ' ' : '') + esc(p.name) + '</span>').join('') + '</div></div>' : '') +
+      '</div>';
+  }
+
+  function viewR1(S){
+    $('body').innerHTML = left(S, 'Round 1 · 4 minutes', 'Meet your customer') +
+      '<div class="col"><h2>The three customers</h2><div class="cust3">' + E.CUSTOMER_IDS.map(id => {
+        const c = E.CUSTOMERS[id], n = players.filter(p => p.team === id).length;
+        return '<div class="card"><div class="em">' + c.emoji + '</div><div style="font-weight:900;font-size:2.6vh">' + esc(c.name) + ', ' + c.age + '</div><div class="dim" style="font-size:1.9vh">' + esc(c.role) + '</div>' +
+          (live ? '<div class="count">' + n + ' team' + (n === 1 ? '' : 's') + '</div>' : '') + '</div>';
+      }).join('') + '</div>' +
+      '<div class="card"><h2>Good question or leading question?</h2><p>✅ "Tell me about the last time something went wrong."</p><p>❌ "Would you buy a band with GPS?"</p><p class="dim">People are polite. Ask a leading question and they will usually say yes.</p></div></div>';
+  }
+
+  function pollHTML(round, labels){
+    const v = votes[round], tot = v.A + v.B + v.C;
+    return '<div class="poll">' + ['A','B','C'].map(k => {
+      const pct = tot ? Math.round(100 * v[k] / tot) : 0;
+      return '<div class="p"><div class="lab"><span><b style="color:var(--gold)">' + k + '</b> · ' + esc(labels[k]) + '</span><span>' + v[k] + '</span></div><div class="track"><div class="fill" style="width:' + pct + '%"></div></div></div>';
+    }).join('') + '<div class="count">' + tot + ' team' + (tot === 1 ? '' : 's') + ' answered</div></div>';
+  }
+
+  function viewR2(S){
+    $('body').innerHTML = left(S, 'Round 2 · 3 minutes', 'Define the problem') +
+      '<div class="col"><h2>Which problem did teams choose?</h2>' +
+      (live ? pollHTML(2, { A: 'Focused on the customer\'s real situation', B: '"The latest technology"', C: 'Too broad to design for' }) : '<p class="dim">Live poll appears when students are connected.</p>') +
+      '<div class="card"><p><b>Strong:</b> names a person, their situation, and what they need.</p><p><b>Weak:</b> names a technology, or a problem so big nobody can solve it.</p></div></div>';
+  }
+
+  // ---- leaderboard ----
+  function scoreOf(p, mode){ return mode === 'ad' ? (p.done ? p.score : 0) : (buzzMem[p.pid] != null ? buzzMem[p.pid] : (p.done ? 0 : p.score)); }
+  function lbHTML(mode){
+    const title = mode === 'ad' ? '<span class="metric ad">Customer Adoption</span>' : '<span class="metric buzz">Investor Buzz</span>';
+    const sub = mode === 'ad' ? 'What customers actually thought' : 'What investors are excited about';
+    return '<div class="lbhead">' + title + '<span class="dim" style="font-size:1.8vh">' + sub + '</span></div><div class="lb" id="lb"></div>';
+  }
+  let lastOrder = {}; const moves = {};
+  let animUntil = 0;
+  function drawLB(mode, animateFrom){
+    const lb = $('lb'); if (!lb) return;
+    if (!animateFrom && Date.now() < animUntil) return;   // let the reveal animation finish
+    if (animateFrom) animUntil = Date.now() + 1500;
+    const list = players.slice().filter(p => p.name);
+    const sorted = list.slice().sort((a, b) => scoreOf(b, mode) - scoreOf(a, mode)).slice(0, 12);
+    const H = window.innerHeight * 0.062;
+    lb.style.height = (sorted.length * H) + 'px';
+    const fromOrder = animateFrom || null;
+    lb.innerHTML = sorted.map((p, i) => {
+      const c = E.CUSTOMERS[p.team];
+      const startTop = fromOrder && fromOrder[p.pid] != null ? fromOrder[p.pid] * H : i * H;
+      if (fromOrder && fromOrder[p.pid] != null) moves[p.pid] = fromOrder[p.pid] - i;
+      const moved = mode === 'ad' ? (moves[p.pid] || 0) : 0;
+      return '<div class="row' + (moved > 0 ? ' up' : (moved < 0 ? ' down' : '')) + '" data-pid="' + p.pid + '" data-top="' + (i * H) + '" style="top:' + startTop + 'px">' +
+        '<span class="rk">' + (i + 1) + '</span><span class="em">' + (c ? c.emoji : '') + '</span><span class="nm">' + esc(p.name) + '</span><span class="sc" style="color:' + (mode === 'ad' ? 'var(--good)' : 'var(--buzz)') + '">' + scoreOf(p, mode) + '</span></div>';
+    }).join('');
+    if (fromOrder) requestAnimationFrame(() => requestAnimationFrame(() => lb.querySelectorAll('.row').forEach(r => { r.style.top = r.dataset.top + 'px'; })));
+    lastOrder = {}; sorted.forEach((p, i) => { lastOrder[p.pid] = i; });
+  }
+
+  function viewR3(S){
+    $('body').innerHTML = left(S, 'Round 3 · 5 minutes', 'Design the band',
+      '<p class="dim">12 build points. Flashy features cost 3 points each. Every point adds about $9 to the cost of making each band.</p>') +
+      '<div class="col">' + (live ? lbHTML('buzz') : '<p class="dim">The live leaderboard appears when students are connected.</p>') + '</div>';
+    drawLB('buzz');
+  }
+
+  function viewR4(S){
+    const ev = E.eventFor(code || 'SOLO');
+    const evText = ev.perCustomer ? ev.text + ' ' + E.CUSTOMER_IDS.map(id => E.CUSTOMERS[id].name + ': ' + ev.perCustomer[id].text.split('. ')[0] + '.').join(' ') : ev.text;
+    $('body').innerHTML = left(S, 'Round 4 · 4 minutes', 'Prototype and test',
+      '<div class="card" style="border-color:var(--maroon)"><div class="eyebrow" style="color:var(--bad);margin:0 0 .6vh">Surprise · ' + esc(ev.title) + '</div><p style="margin:0">' + esc(live ? evText : 'Each team\'s phone shows a surprise event.') + '</p></div>') +
+      '<div class="col">' + (live ? '<h2>How are teams spending their week?</h2>' + pollHTML(4, { A: 'Test with the customer', B: 'Demo to investors', C: 'Keep building' }) + lbHTML('buzz') : '<p class="dim">The live poll and leaderboard appear when students are connected.</p>') + '</div>';
+    drawLB('buzz');
+  }
+
+  function viewR5(S){
+    const launched = players.filter(p => p.done).length;
+    $('body').innerHTML = left(S, 'Round 5 · Launch day', revealed ? 'Customers decide' : 'Launch day',
+      revealed ? '<p class="dim">Green rows moved up when we stopped counting Investor Buzz and started counting what customers thought.</p>' : '<p class="dim">' + launched + ' of ' + players.length + ' teams have launched.</p>') +
+      '<div class="col">' + (live ? lbHTML(revealed ? 'ad' : 'buzz') : '<p class="dim">With live mode off, ask teams to call out their Investor Buzz and Customer Adoption scores and compare.</p>') + '</div>';
+    drawLB(revealed ? 'ad' : 'buzz');
+  }
+
+  function viewDebrief(S){
+    $('body').className = 'body';
+    $('body').innerHTML = left(S, 'Debrief · 4 minutes', 'What just happened?') +
+      '<div class="col"><div class="card"><h2>Four lessons real product teams learn</h2><ol>' +
+      '<li>Start with the customer\'s problem, not a cool feature.</li>' +
+      '<li>Ask about what really happened. Leading questions get polite yeses.</li>' +
+      '<li>Every feature has a cost: to build, to price, and to use.</li>' +
+      '<li>Test early. Changing a prototype is cheap. Changing a shipped product is not.</li></ol></div>' +
+      (live ? lbHTML('ad') : '') + '</div>';
+    if (live) drawLB('ad');
+  }
+
+  function viewTEM(S){
+    $('body').innerHTML = left(S, 'Technological Entrepreneurship and Management', 'You just did a Product Manager\'s job.',
+      '<p class="dim">Every product you love began as an idea someone had to discover, design, engineer, build and launch. That someone is a Product Manager.</p>') +
+      '<div class="col" style="text-align:center"><div class="card"><h2>Learn more about TEM at ASU</h2>' +
+      (function(){ try { const q = qrcode(0, 'M'); q.addData(TEM_URL); q.make(); return '<div class="qr"><img alt="QR code for the TEM degree page" src="' + q.createDataURL(6, 2) + '"></div>'; } catch(e){ return ''; } })() +
+      '<p class="dim" style="font-size:2vh;margin-top:1.4vh">' + esc(TEM_SHORT) + '</p></div>' +
+      '<div class="card"><p>On your phone: <b>download your certificate</b> and the <b>TEM brochure</b>.</p></div></div>';
+  }
+
+  // ---------------------------------------------------------------
+  // NAVIGATION
+  // ---------------------------------------------------------------
+  function go(n){
+    step = Math.max(0, Math.min(STEPS.length - 1, n));
+    const need = STEPS[step].opens;
+    if (need > opened) { opened = need; if (live) Y.setOpenRound(opened); }
+    if (step !== 5 && step < 5) revealed = false;
+    if (step > 5) revealed = true;
+    render();
+  }
+  $('next').onclick = async () => {
+    if (step === 5 && !revealed) {
+      const from = Object.assign({}, lastOrder);
+      revealed = true; render(); drawLB('ad', from);
+      return;
+    }
+    if (step === STEPS.length - 1) {
+      if (live) await Y.endSession();
+      $('body').className = 'body one';
+      $('body').innerHTML = '<div class="col" style="text-align:center;padding-top:10vh"><h1>Session ended</h1><p class="dim">The class room and all game data were deleted. Thanks for playing Build It For Them.</p><p><button class="btn" onclick="location.reload()">Start a new session</button></p></div>';
+      return;
+    }
+    go(step + 1);
+  };
+  $('prev').onclick = () => go(step - 1);
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === 'PageDown') $('next').click();
+    if (e.key === 'ArrowLeft' || e.key === 'PageUp') $('prev').click();
+  });
+
+  // ---------------------------------------------------------------
+  // TIMER
+  // ---------------------------------------------------------------
+  let tLeft = 0, tRun = null;
+  function showT(){
+    const el = $('timer');
+    if (tLeft <= 0 && !tRun) { el.textContent = '–:––'; el.className = 'timer'; return; }
+    el.textContent = Math.floor(tLeft / 60) + ':' + String(tLeft % 60).padStart(2, '0');
+    el.className = 'timer' + (tLeft <= 30 ? ' low' : '');
+  }
+  function resetTimer(min){ clearInterval(tRun); tRun = null; tLeft = min * 60; $('tstart').textContent = 'Start timer'; $('tstart').disabled = !min; $('tadd').disabled = !min; showT(); }
+  $('tstart').onclick = () => {
+    if (tRun) { clearInterval(tRun); tRun = null; $('tstart').textContent = 'Resume'; return; }
+    tRun = setInterval(() => { tLeft = Math.max(0, tLeft - 1); showT(); if (!tLeft) { clearInterval(tRun); tRun = null; } }, 1000);
+    $('tstart').textContent = 'Pause';
+  };
+  $('tadd').onclick = () => { tLeft += 60; showT(); };
+
+  // ---------------------------------------------------------------
+  // LIVE
+  // ---------------------------------------------------------------
+  function setStatus(s){
+    const el = $('status');
+    if (s === 'live') { el.textContent = '● Live · ' + (code || ''); el.className = 'status live'; }
+    else if (s === 'lost') { el.textContent = 'Reconnecting…'; el.className = 'status off'; }
+    else if (s === 'connecting') { el.textContent = 'Connecting…'; el.className = 'status'; }
+    else { el.textContent = 'Offline mode'; el.className = 'status off'; }
+  }
+  async function boot(){
+    render();
+    const ok = Y ? await Y.init() : false;
+    if (ok) code = await Y.createRoom();
+    live = !!(ok && code);
+    if (Y) Y.onStatus(s => setStatus(live ? s : 'off'));
+    setStatus(live ? 'live' : 'off');
+    if (live) {
+      Y.onPlayers(list => {
+        players = list;
+        list.forEach(p => { if (!p.done) buzzMem[p.pid] = p.score || 0; });
+        $('hint').textContent = hint();
+        const v = STEPS[step].view;
+        if (v === viewJoin || v === viewR1) v(STEPS[step]);
+        else if (v === viewR5) { if (!revealed) { const t = $('body').querySelector('h1 + p'); if (t) t.textContent = players.filter(p => p.done).length + ' of ' + players.length + ' teams have launched.'; } drawLB(revealed ? 'ad' : 'buzz'); }
+        else if (v === viewR3 || v === viewR4 || v === viewDebrief) drawLB(revealed || v === viewDebrief ? 'ad' : 'buzz');
+      });
+      [2, 4].forEach(r => Y.onVotes(r, t => {
+        votes[r] = t;
+        if (r === step) { STEPS[step].view(STEPS[step]); }
+      }));
+      window.addEventListener('beforeunload', e => { e.preventDefault(); e.returnValue = ''; });
+    }
+    render();
+  }
+  boot();
+})();
+</script>
+</body>
+</html>
