@@ -6,6 +6,7 @@
 <meta name="theme-color" content="#0B1020">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Build It For Them</title>
+<link rel="icon" type="image/png" href="assets/tem_favicon.png">
 <style>
   :root{
     --bg:#0B1020; --bg2:#131A31; --card:#182142; --line:#2A3560;
@@ -184,6 +185,7 @@
   function viewJoin(){
     const syncOk = Y && Y.status !== 'blocked';
     shell(
+      '<img src="assets/tem_primary_white.svg" alt="Technological Entrepreneurship and Management, Arizona State University" style="width:100%;max-width:330px;display:block;margin:4px 0 22px">' +
       '<h1>Build It For Them</h1>' +
       '<p class="muted">You are a product team at a startup. You have one customer, a small budget and five rounds to design a smart band they will actually use.</p>' +
       '<label class="lbl">Class code from your teacher\'s screen</label>' +
@@ -438,6 +440,7 @@
   function viewFinish(){
     const R = E.adoption(S);
     shell(
+      '<img src="assets/tem_primary_white.svg" alt="Technological Entrepreneurship and Management" style="width:100%;max-width:330px;display:block;margin:4px 0 22px">' +
       '<div class="eyebrow">You shipped a product</div><h1>You just did a Product Manager\'s job.</h1>' +
       '<p class="muted">You interviewed a customer, defined a problem, made tradeoffs, tested a prototype and launched. That is what Product Managers do every day, and it is what students learn in ASU\'s Technological Entrepreneurship and Management (TEM) program.</p>' +
       '<canvas id="cert" width="1600" height="1130"></canvas>' +
@@ -486,14 +489,17 @@
       x.fillStyle = '#FFC627'; x.fillRect(W / 2 - 160, 772, 320, 6);
       x.fillStyle = '#191919'; x.font = '700 34px Arial'; x.fillText('Build It For Them', W / 2, 835);
       x.font = '400 28px Arial'; x.fillText('Technological Entrepreneurship and Management (TEM)', W / 2, 880);
-      x.fillText('The Polytechnic School · Ira A. Fulton Schools of Engineering · Arizona State University', W / 2, 920);
+      x.fillText('The Polytechnic School · Ira A. Fulton Schools of Engineering · Arizona State University', W / 2, 915);
       x.fillStyle = '#666'; x.font = '400 26px Arial';
-      x.fillText(new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }), W / 2, 995);
+      x.fillText(new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }), W / 2, 950);
     };
-    const img = new Image();
-    img.onload = () => { x.drawImage(img, W / 2 - 330, 110, 660, 165); fin(); };
-    img.onerror = fin;
-    img.src = 'assets/fulton_light.png';
+    // TEM primary logo on top (about 7:1), Fulton lockup at the foot
+    const load = src => new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = src; });
+    Promise.all([load('assets/tem_primary_maroon.png'), load('assets/fulton_light.png')]).then(([tem, ful]) => {
+      if (tem) { const w = 720, h = w * tem.height / tem.width; x.drawImage(tem, W / 2 - w / 2, 150, w, h); }
+      fin();
+      if (ful) { const w = 260, h = w * ful.height / ful.width; x.drawImage(ful, W / 2 - w / 2, 972, w, h); }
+    });
   }
 
   // ---------- live room ----------

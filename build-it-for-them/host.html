@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Build It For Them · Teacher Screen</title>
+<link rel="icon" type="image/png" href="assets/tem_favicon.png">
 <style>
   :root{
     --bg:#0B1020; --bg2:#131A31; --card:#182142; --line:#2A3560;
@@ -16,7 +17,7 @@
   #stage{height:100vh;display:flex;flex-direction:column;padding:2vh 3vw 1.6vh}
   .bar{display:flex;justify-content:space-between;align-items:center;gap:1.5vw;padding-bottom:1.2vh;border-bottom:1px solid var(--line)}
   .brand{display:flex;align-items:center;gap:1vw;font-size:1.7vh;letter-spacing:.2em;font-weight:900;color:var(--faint)}
-  .brand b{color:var(--gold)} .brand img{height:3.6vh;opacity:.7}
+  .brand b{color:var(--gold)} .brand img{height:3.6vh;opacity:.7} .brand .rule{width:1px;height:3vh;background:var(--line)}
   .steps{display:flex;gap:.4vw;flex-wrap:wrap}
   .steps button{background:var(--bg2);border:1px solid var(--line);color:var(--dim);border-radius:.8vh;padding:.6vh .8vw;font-size:1.35vh;font-weight:700;cursor:pointer;font-family:inherit}
   .steps button.on{background:var(--gold);color:#20160A;border-color:var(--gold)}
@@ -78,7 +79,7 @@
 <body>
 <div id="stage">
   <div class="bar">
-    <div class="brand"><img src="assets/fulton_dark.png" alt="ASU"><span>BUILD IT <b>FOR THEM</b></span></div>
+    <div class="brand"><img src="assets/tem_secondary_white.svg" alt="TEM" style="height:3vh;opacity:.9"><span class="rule"></span><img src="assets/fulton_dark.png" alt="Arizona State University, Ira A. Fulton Schools of Engineering"><span>BUILD IT <b>FOR THEM</b></span></div>
     <div class="steps" id="steps"></div>
     <div class="status" id="status">Connecting…</div>
   </div>
@@ -196,7 +197,8 @@
     let qr = '';
     try { const q = qrcode(0, 'M'); q.addData(url); q.make(); qr = '<div class="qr"><img alt="QR code to join" src="' + q.createDataURL(8, 2) + '"></div>'; } catch(e){}
     $('body').innerHTML = left(S, 'A 30-minute product design challenge', 'Build It For Them',
-      '<p class="dim">Teams design a smart band for a real customer. Investors will cheer for some designs. Customers will decide who actually wins.</p>') +
+      '<p class="dim">Teams design a smart band for a real customer. Investors will cheer for some designs. Customers will decide who actually wins.</p>')
+      .replace('<div class="col">', '<div class="col"><img src="assets/tem_primary_white.svg" alt="Technological Entrepreneurship and Management" style="height:6vh;margin-bottom:3vh">') +
       '<div class="col" style="text-align:center">' +
       (live ? '<div class="dim" style="font-size:2.2vh;font-weight:800;letter-spacing:.2em">CLASS CODE</div><div class="code">' + esc(code) + '</div>'
             : '<div class="card"><h2>Live mode is off</h2><p class="dim">This network could not reach the game server. Students can still play solo at their own pace: they tap <b>Play on my own</b>. You can still use this screen to pace the rounds.</p></div>') +
@@ -300,7 +302,7 @@
   function viewTEM(S){
     $('body').innerHTML = left(S, 'Technological Entrepreneurship and Management', 'You just did a Product Manager\'s job.',
       '<p class="dim">Every product you love began as an idea someone had to discover, design, engineer, build and launch. That someone is a Product Manager.</p>') +
-      '<div class="col" style="text-align:center"><div class="card"><h2>Learn more about TEM at ASU</h2>' +
+      '<div class="col" style="text-align:center"><img src="assets/tem_primary_white.svg" alt="Technological Entrepreneurship and Management" style="width:90%;max-width:62vh;margin:1vh 0 3vh"><div class="card"><h2>Learn more about TEM at ASU</h2>' +
       (function(){ try { const q = qrcode(0, 'M'); q.addData(TEM_URL); q.make(); return '<div class="qr"><img alt="QR code for the TEM degree page" src="' + q.createDataURL(6, 2) + '"></div>'; } catch(e){ return ''; } })() +
       '<p class="dim" style="font-size:2vh;margin-top:1.4vh">' + esc(TEM_SHORT) + '</p></div>' +
       '<div class="card"><p>On your phone: <b>download your certificate</b> and the <b>TEM brochure</b>.</p></div></div>';
